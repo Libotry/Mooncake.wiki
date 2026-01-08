@@ -13,3 +13,8 @@
 > make -j8
 >
 > ./mooncake-store/tests/oplog_manager_test
+
+## 跑真实环境命令
+```
+mooncake_master --enable_ha true --etcd_endpoints "http://127.0.0.1:2379;http://127.0.0.1:22379;http://127.0.0.1:32379"
+```
