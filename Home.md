@@ -23,3 +23,9 @@ mooncake_master --enable_ha true --etcd_endpoints "http://127.0.0.1:2379;http://
 ```
 ETCDCTL_API=3 ETCDCTL_ENDPOINTS="http://127.0.0.1:2379,http://127.0.0.1:22379,http://127.0.0.1:32379" etcdctl endpoint status -w json | grep cluster_id
 ```
+
+## FAQ
+- 报错：mooncake_master: error while loading shared libraries: libetcd_wrapper.so: cannot open shared object file: No such file or directory
+```
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/bin
+```
