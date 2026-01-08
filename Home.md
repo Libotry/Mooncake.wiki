@@ -18,3 +18,8 @@
 ```
 mooncake_master --enable_ha true --etcd_endpoints "http://127.0.0.1:2379;http://127.0.0.1:22379;http://127.0.0.1:32379"
 ```
+
+## 查询etcd的clusterID命令
+```
+ETCDCTL_API=3 ETCDCTL_ENDPOINTS="http://127.0.0.1:2379,http://127.0.0.1:22379,http://127.0.0.1:32379" etcdctl endpoint status -w json | grep cluster_id
+```
