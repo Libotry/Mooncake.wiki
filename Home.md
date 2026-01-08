@@ -16,7 +16,7 @@
 
 ## 跑真实环境命令
 ```
-mooncake_master --enable_ha true --etcd_endpoints "http://127.0.0.1:2379;http://127.0.0.1:22379;http://127.0.0.1:32379"
+mooncake_master --enable_ha true --etcd_endpoints "http://127.0.0.1:2379;http://127.0.0.1:22379;http://127.0.0.1:32379" --cluster_id=12617104576396644977 --rpc_port=50051
 ```
 
 ## 查询etcd的clusterID命令
