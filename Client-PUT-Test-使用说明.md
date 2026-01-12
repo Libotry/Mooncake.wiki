@@ -1,6 +1,13 @@
 ## 概述
 
-`client_put_test` 是一个简单的测试工具，用于测试 Mooncake Client 的基本 PUT 功能。它会每秒执行一次 PUT 操作，key 和 value 都是随机生成的。
+`client_put_test` 是一个模拟真实推理场景的测试工具，用于测试 Mooncake Client 的 GET/PUT 功能。它模拟典型的缓存使用模式：
+
+1. **先 GET 查询**：每次请求时，先从缓存中查询 key
+2. **命中则跳过 PUT**：如果 GET 命中（key 存在），则不需要 PUT
+3. **未命中则 PUT**：如果 GET 未命中（key 不存在），则执行 PUT 操作
+4. **命中率逐渐提高**：随着写入的 key 越来越多，GET 命中率会逐渐提高
+
+这种模式模拟了真实推理场景：随着数据积累，缓存命中率会逐渐提高，减少不必要的 PUT 操作。
 
 ## 编译
 
@@ -53,31 +60,62 @@ make -j$(nproc) client_put_test
 | `--device_name` | string | `""` | RDMA 设备名称（protocol=rdma 时使用） |
 | `--segment_size_mb` | int32 | `128` | 挂载的段大小（MB） |
 | `--value_size` | int32 | `1024` | 每次 PUT 的 value 大小（字节） |
-| `--put_interval_sec` | int32 | `1` | PUT 操作之间的间隔（秒） |
-| `--max_operations` | int32 | `0` | 最大 PUT 操作次数（0 = 无限制） |
+| `--operation_interval_sec` | int32 | `1` | 每次操作（GET+PUT）之间的间隔（秒） |
+| `--max_operations` | int32 | `0` | 最大操作次数（0 = 无限制） |
+| `--key_space_size` | int32 | `1000` | Key 空间大小（唯一 key 的数量）。**较小的值会导致更高的命中率**，因为随着写入的 key 增多，重复查询已存在的 key 的概率增加 |
+| `--stats_report_interval` | int32 | `10` | 每 N 次操作后报告统计信息（0 = 禁用定期报告） |
 
 ## 使用场景
 
-### 1. 基本功能测试（每秒 PUT 一次，持续 60 次）
+### 1. 基本推理场景模拟（默认配置）
+
+```bash
+./client_put_test \
+  --metadata_server=http://127.0.0.1:8080/metadata \
+  --master_server_entry=127.0.0.1:50051
+```
+
+- 每秒执行一次 GET+PUT 操作
+- Key 空间：1000 个唯一 key
+- 随着写入的 key 增多，GET 命中率会逐渐提高
+
+### 2. 高命中率场景（小 key 空间）
 
 ```bash
 ./client_put_test \
   --metadata_server=http://127.0.0.1:8080/metadata \
   --master_server_entry=127.0.0.1:50051 \
-  --max_operations=60
+  --key_space_size=100 \
+  --max_operations=200
 ```
 
-### 2. 大 value 测试（10KB value，每 2 秒一次）
+- Key 空间只有 100 个，命中率会快速提高
+- 适合测试高命中率场景
+
+### 3. 低命中率场景（大 key 空间）
+
+```bash
+./client_put_test \
+  --metadata_server=http://127.0.0.1:8080/metadata \
+  --master_server_entry=127.0.0.1:50051 \
+  --key_space_size=10000 \
+  --max_operations=500
+```
+
+- Key 空间有 10000 个，命中率提高较慢
+- 适合测试低命中率场景
+
+### 4. 大 value 测试（10KB value）
 
 ```bash
 ./client_put_test \
   --metadata_server=http://127.0.0.1:8080/metadata \
   --master_server_entry=127.0.0.1:50051 \
   --value_size=10240 \
-  --put_interval_sec=2
+  --operation_interval_sec=2
 ```
 
-### 3. 使用 RDMA 协议
+### 5. 使用 RDMA 协议
 
 ```bash
 ./client_put_test \
@@ -87,17 +125,15 @@ make -j$(nproc) client_put_test
   --device_name=mlx5_0
 ```
 
-### 4. 快速测试（每 0.5 秒一次，100 次后停止）
+### 6. 详细统计报告（每 5 次操作报告一次）
 
 ```bash
 ./client_put_test \
   --metadata_server=http://127.0.0.1:8080/metadata \
   --master_server_entry=127.0.0.1:50051 \
-  --put_interval_sec=0 \
-  --max_operations=100
+  --stats_report_interval=5 \
+  --max_operations=50
 ```
-
-注意：`--put_interval_sec=0` 会立即执行，不等待。
 
 ## 前置条件
 
@@ -118,17 +154,44 @@ make -j$(nproc) client_put_test
 ```
 I0112 12:00:00.123456 12345 client_put_test.cpp:44] Successfully created client wrapper
 I0112 12:00:00.234567 12345 client_put_test.cpp:57] Successfully mounted segment: size=134217728 bytes (128 MB)
-I0112 12:00:00.345678 12345 client_put_test.cpp:63] Starting PUT test: interval=1s, value_size=1024 bytes, max_operations=unlimited
-I0112 12:00:00.456789 12345 client_put_test.cpp:89] [PUT #1] SUCCESS: key=test_key_123456, value_size=1024, elapsed=100ms
-I0112 12:00:01.567890 12345 client_put_test.cpp:89] [PUT #2] SUCCESS: key=test_key_789012, value_size=1024, elapsed=1100ms
-I0112 12:00:02.678901 12345 client_put_test.cpp:89] [PUT #3] SUCCESS: key=test_key_345678, value_size=1024, elapsed=2100ms
+I0112 12:00:00.345678 12345 client_put_test.cpp:75] Starting inference simulation test:
+I0112 12:00:00.345679 12345 client_put_test.cpp:76]   Operation interval: 1s
+I0112 12:00:00.345680 12345 client_put_test.cpp:77]   Value size: 1024 bytes
+I0112 12:00:00.345681 12345 client_put_test.cpp:78]   Key space size: 1000 (smaller = higher hit rate as data accumulates)
+I0112 12:00:00.345682 12345 client_put_test.cpp:79]   Max operations: unlimited
+I0112 12:00:00.345683 12345 client_put_test.cpp:80]   Stats report interval: 10
+I0112 12:00:01.456789 12345 client_put_test.cpp:131] [REQUEST #1] GET MISS -> PUT SUCCESS: key=test_key_123, value_size=1024
+I0112 12:00:02.567890 12345 client_put_test.cpp:131] [REQUEST #2] GET MISS -> PUT SUCCESS: key=test_key_456, value_size=1024
+I0112 12:00:03.678901 12345 client_put_test.cpp:112] [REQUEST #3] GET HIT: key=test_key_123, value_size=1024
+I0112 12:00:10.789012 12345 client_put_test.cpp:171] ========================================
+I0112 12:00:10.789013 12345 client_put_test.cpp:172] Statistics (after 10 requests, 10s elapsed):
+I0112 12:00:10.789014 12345 client_put_test.cpp:173]   Total requests: 10
+I0112 12:00:10.789015 12345 client_put_test.cpp:174]   GET hits: 3 (30.00%)
+I0112 12:00:10.789016 12345 client_put_test.cpp:175]   GET misses: 7
+I0112 12:00:10.789017 12345 client_put_test.cpp:176]   PUT attempts: 7
+I0112 12:00:10.789018 12345 client_put_test.cpp:177]   PUT success: 7 (100.00%)
+I0112 12:00:10.789019 12345 client_put_test.cpp:178]   PUT failures: 0
+I0112 12:00:10.789020 12345 client_put_test.cpp:179]   Unique keys written: ~7 (out of 1000 key space)
+I0112 12:00:10.789021 12345 client_put_test.cpp:180] ========================================
 ...
 ```
 
 ## Key 和 Value 生成规则
 
-- **Key**: `test_key_<随机6位数字>`，例如 `test_key_123456`
+- **Key**: `test_key_<0 到 key_space_size-1>`，例如 `test_key_0`, `test_key_1`, ..., `test_key_999`（当 `key_space_size=1000` 时）
 - **Value**: 随机生成的字母数字字符串，长度为 `--value_size` 指定的字节数
+
+## 命中率说明
+
+随着测试的进行，GET 命中率会逐渐提高：
+
+1. **初始阶段**：所有 key 都不存在，GET 全部未命中，需要 PUT
+2. **积累阶段**：随着 PUT 操作增多，已存在的 key 增多，GET 命中率逐渐提高
+3. **稳定阶段**：当大部分 key 都已写入后，GET 命中率趋于稳定
+
+**Key 空间大小的影响**：
+- **小 key 空间**（如 100）：命中率快速提高，适合测试高命中率场景
+- **大 key 空间**（如 10000）：命中率提高较慢，适合测试低命中率场景
 
 ## 注意事项
 
@@ -152,4 +215,9 @@ I0112 12:00:02.678901 12345 client_put_test.cpp:89] [PUT #3] SUCCESS: key=test_k
 ### 错误：PUT FAILED with NO_AVAILABLE_HANDLE
 - Master 的段可能已满或被其他 Client 占用
 - 尝试减小 `--segment_size_mb` 或增加 Master 的段配置
+
+### 命中率一直很低
+- 检查 `--key_space_size` 是否设置过大
+- 如果 key 空间太大，命中率提高会很慢
+- 尝试减小 `--key_space_size` 来观察命中率变化
 
