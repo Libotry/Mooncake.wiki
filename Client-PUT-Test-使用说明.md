@@ -1,5 +1,3 @@
-# Client PUT Test 使用说明
-
 ## 概述
 
 `client_put_test` 是一个简单的测试工具，用于测试 Mooncake Client 的基本 PUT 功能。它会每秒执行一次 PUT 操作，key 和 value 都是随机生成的。
