@@ -15,7 +15,7 @@ make -j8
 
 ## 跑真实环境命令
 ```
-mooncake_master --enable_http_metadata_server true --http_metadata_server_port 8080 --enable_ha true --etcd_endpoints "http://127.0.0.1:2379;http://127.0.0.1:22379;http://127.0.0.1:32379" --cluster_id 12617104576396644977 --rpc_port 50051 client_ttl 300
+mooncake_master --enable_http_metadata_server true --http_metadata_server_port 8080 --enable_ha true --etcd_endpoints "http://127.0.0.1:2379;http://127.0.0.1:22379;http://127.0.0.1:32379" --cluster_id 12617104576396644977 --rpc_port 50051 --client_ttl 300
 ```
 
 ## 查询etcd的clusterID命令
