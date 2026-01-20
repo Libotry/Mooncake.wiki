@@ -61,6 +61,7 @@ make -j$(nproc) client_put_test
   --operation_interval_sec=1 \
   --max_operations=1000
 ```
+本地环境的cluster_id一般为：12617104576396644977
 
 ## 命令行参数
 
