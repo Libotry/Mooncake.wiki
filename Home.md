@@ -23,6 +23,13 @@ mooncake_master --enable_http_metadata_server true --http_metadata_server_port 8
 ETCDCTL_API=3 ETCDCTL_ENDPOINTS="http://127.0.0.1:2379,http://127.0.0.1:22379,http://127.0.0.1:32379" etcdctl endpoint status -w json | grep cluster_id
 ```
 
+## 查询etcd的主
+```
+ETCDCTL_API=3 etcdctl \
+  --endpoints=http://127.0.0.1:2379,http://127.0.0.1:22379,http://127.0.0.1:32379 \
+  endpoint status --write-out=table
+```
+
 ## FAQ
 - 报错：mooncake_master: error while loading shared libraries: libetcd_wrapper.so: cannot open shared object file: No such file or directory
 ```
