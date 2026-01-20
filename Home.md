@@ -7,8 +7,8 @@ make -j8
 
 ## 跑UT测试
 ```
-mkdir -p build/cmake_cache 
-cmake ../..     -DBUILD_UNIT_TESTS=ON     -DSTORE_USE_ETCD=ON     -DUSE_ETCD=ON
+mkdir -p build
+cmake ..     -DBUILD_UNIT_TESTS=ON     -DSTORE_USE_ETCD=ON     -DUSE_ETCD=ON
 make -j8
 ./mooncake-store/tests/oplog_manager_test
 ```
