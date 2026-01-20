@@ -46,7 +46,20 @@ make -j$(nproc) client_put_test
   --segment_size_mb=128 \
   --value_size=1024 \
   --operation_interval_sec=1 \
-  --max_operations=100
+  --max_operations=1000
+```
+
+### 自动连接新主的命令示例：
+```
+./client_put_test \
+  --hostname=localhost:9001 \
+  --metadata_server=http://127.0.0.1:8080/metadata \
+  --master_server_entry="etcd://127.0.0.1:2379?cluster_id=mooncake_cluster" \
+  --protocol=tcp \
+  --segment_size_mb=128 \
+  --value_size=1024 \
+  --operation_interval_sec=1 \
+  --max_operations=1000
 ```
 
 ## 命令行参数
