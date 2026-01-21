@@ -47,6 +47,7 @@ make -j$(nproc) client_put_test
   --value_size=1024 \
   --operation_interval_microsec=10000 \
   --max_operations=1000
+  --key_space_size=10000
 ```
 
 ### 自动连接新主的命令示例：
