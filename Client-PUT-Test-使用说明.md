@@ -60,7 +60,8 @@ make -j$(nproc) client_put_test
   --segment_size_mb=128 \
   --value_size=1024 \
   --operation_interval_sec=1 \
-  --max_operations=1000
+  --max_operations=1000 \
+  --key_space_size=10000
 ```
 本地环境的cluster_id一般为：12617104576396644977
 
