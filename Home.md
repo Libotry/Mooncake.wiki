@@ -36,6 +36,11 @@ ETCDCTL_API=3 etcdctl \
   endpoint status --write-out=table
 ```
 
+## 查metadata中的所有keys
+```
+curl http://127.0.0.1:9003/get_all_keys
+```
+
 ## FAQ
 - 报错：mooncake_master: error while loading shared libraries: libetcd_wrapper.so: cannot open shared object file: No such file or directory
 ```
