@@ -41,6 +41,11 @@ ETCDCTL_API=3 etcdctl \
 curl http://127.0.0.1:9003/get_all_keys
 ```
 
+## 列出所有 oplog key
+```
+etcdctl get --prefix --keys-only /oplog
+```
+
 ## FAQ
 - 报错：mooncake_master: error while loading shared libraries: libetcd_wrapper.so: cannot open shared object file: No such file or directory
 ```
