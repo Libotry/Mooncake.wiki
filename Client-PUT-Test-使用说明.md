@@ -59,7 +59,7 @@ make -j$(nproc) client_put_test
   --protocol=tcp \
   --segment_size_mb=128 \
   --value_size=1024 \
-  --operation_interval_sec=1 \
+  --operation_interval_microsec=1000000 \
   --max_operations=1000 \
   --key_space_size=10000
 ```
