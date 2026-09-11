@@ -1,15 +1,27 @@
 1. snapshot后删除过期oplog：
-[图片]
-[图片]
-2. 切主后能完全恢复snapshot及oplog：
-[图片]
 
-[图片]
+![img](https://my.feishu.cn/space/api/box/stream/download/asynccode/?code=NzkzNTkxZTE0NjVkMWMyODJjMWEwOWNmMDNhMjBmMTFfZ1FYZWxCZFFqWlkwNndTWU5lZHhNcXdOQW5MWXVGRlpfVG9rZW46RGRyU2JyeXc3b3hzdEJ4MURXTmM2MTBObmtkXzE3ODkwOTIzMjg6MTc4OTA5NTkyOF9WNA&add_watermark=true&scene_type=CCM)
+
+![img](https://my.feishu.cn/space/api/box/stream/download/asynccode/?code=OGMyZDI1NWJkM2JhYWZlY2QwYjE5NmYyMTFhMzI5MTNfQzBNbEFEdGNWajZMU1B3SDZFM29QTE5GWXpRanlyUk5fVG9rZW46SnZIMGJmMTZPb2FCOTB4NXBza2NaMzlLbmFoXzE3ODkwOTIzMjg6MTc4OTA5NTkyOF9WNA&add_watermark=true&scene_type=CCM)
+
+1. 切主后能完全恢复snapshot及oplog：
+
+![img](https://my.feishu.cn/space/api/box/stream/download/asynccode/?code=Y2ZiOWZmMzA0NmEzYWU5MzBlNDQwYjQ0NjcxMWJhNzZfejNWUW5JdXFRZnB2NWt2YlJiUUFCNjR6bUo3WEV5SGpfVG9rZW46VVFJU2JObzBJbzVrbFJ4cG5ucGNmeTY1bmtoXzE3ODkwOTIzMjg6MTc4OTA5NTkyOF9WNA&add_watermark=true&scene_type=CCM)
+
+![img](https://my.feishu.cn/space/api/box/stream/download/asynccode/?code=YWQzNzYxYjQ0YjAyYTkxYWViNWI2NjRhNzY2MzMzNThfWFFocHR1ZUQ5cmxmSzh2ZXVRblJZb2lnTmFzWEtIbTNfVG9rZW46UWVrQmIxa09Cb2g0Rmt4aHhxNWNIc3hRbmhiXzE3ODkwOTIzMjg6MTc4OTA5NTkyOF9WNA&add_watermark=true&scene_type=CCM)
+
 切主后，备升主，且恢复了snapshot和oplog后，备升主后的主依然能够定时snapshot及清理过期oplog:
-[图片]
-3. 联调记录：
+
+![img](https://my.feishu.cn/space/api/box/stream/download/asynccode/?code=NDJjYTk1NWQzODFhZTEzMjg0OWRlMTY4OTUwZTdiMWVfVzZWTHhwdkZKMDMzd0ZSRDBsMk9kMUt3UXVtcG1rWkVfVG9rZW46RWpVYWJncFFpb0sxTEh4cmd5UmMxU1V1blZlXzE3ODkwOTIzMjg6MTc4OTA5NTkyOF9WNA&add_watermark=true&scene_type=CCM)
+
+1. 联调记录：
+
 3.1 新standby上线后，能按照预期恢复snapshot和应用snapshot后的oplog:
-[图片]
+
+![img](https://my.feishu.cn/space/api/box/stream/download/asynccode/?code=ZDM2NWQ2M2ZkMDhhYmU5ZDRjOWRjYzA5Nzk3NjdlZDlfemF3dTJTVmRUMXR4cWJGejF6QXQ1OWNOWmp1Y0VldXdfVG9rZW46Tjg5Z2JGMEplb2dsOFZ4emF3T2N3dTQ1bkFkXzE3ODkwOTIzMjg6MTc4OTA5NTkyOF9WNA&add_watermark=true&scene_type=CCM)
+
 3.2 多snapshot共存情况下，即etcd中保留了最近10个时间点的snapshot,新standby恢复metadata正常：
-[图片]
-[图片]
+
+![img](https://my.feishu.cn/space/api/box/stream/download/asynccode/?code=ODUxNDRjZjhmYTlkODRjNDU5MzY2Njc3NjY2YjA5MTBfNWRDUnRKNXlsZkdocTN3amRWSVFoc3VUdVZUNVVnT3hfVG9rZW46S3A2T2JXZ1pob3IwcEp4SG1TVmNlb3hwbnh1XzE3ODkwOTIzMjg6MTc4OTA5NTkyOF9WNA&add_watermark=true&scene_type=CCM)
+
+![img](https://my.feishu.cn/space/api/box/stream/download/asynccode/?code=MDY0MzRhZTkxMjRkYWFlMDZhYzJiZGFmZjQ2MWVmODlfRWpVZ29vWXdaUGJLY2hwRGF2aklMRTVaNTZHYXVRM2lfVG9rZW46V2lYYmJFTFZvb0pVMlJ4QXlWRGNUdVBFbldnXzE3ODkwOTIzMjg6MTc4OTA5NTkyOF9WNA&add_watermark=true&scene_type=CCM)
